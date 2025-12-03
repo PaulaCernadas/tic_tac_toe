@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .name-input-screen {
+            text-align: center;
+        }
+
+        .name-input-screen h2 {
+            color: #764ba2;
+            margin-bottom: 30px;
+        }
+
+        .name-group {
+            margin: 20px 0;
+        }
+
+        .name-group label {
+            display: block;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .name-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .name-group input:focus {
+            border-color: #764ba2;
+        }
+
+        .start-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .turn-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .turn-indicator span {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 0 auto 30px;
+            max-width: 500px;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .tile-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .tile.flipped .tile-inner {
+            transform: rotateY(180deg);
+        }
+
+        .tile-front, .tile-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .tile-front {
+            font-size: 3em;
+        }
+
+        .tile-back {
+            background: white;
+            transform: rotateY(180deg);
+            padding: 15px;
+            flex-direction: column;
+            border: 3px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 0.85em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .tile-buttons {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .tile-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: transform 0.2s;
+            font-size: 0.9em;
+        }
+
+        .tile-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .wrong-btn {
+            background: #e74c3c;
+        }
+
+        .correct-btn {
+            background: #27ae60;
+        }
+
+        .audio-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+
+        .audio-btn:hover {
+            background: #2980b9;
+        }
+
+        .tile.marked-wrong .tile-front {
+            background: #e74c3c !important;
+            opacity: 0.7;
+        }
+
+        .tile.marked-correct .tile-front {
+            position: relative;
+        }
+
+        .symbol-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .winner-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .winner-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .winner-screen p {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+
+        .reset-btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: white;
+            color: #f5576c;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .tile.used {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .board {
+                gap: 10px;
+            }
+            
+            .question-text {
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 English Learning Tic-Tac-Toe 📚</h1>
+        
+        <div class="name-input-screen" id="nameScreen">
+            <h2>Welcome! Enter Player Names</h2>
+            <div class="name-group">
+                <label for="player1Name">Player 1 (X):</label>
+                <input type="text" id="player1Name" placeholder="Enter name..." maxlength="20">
+            </div>
+            <div class="name-group">
+                <label for="player2Name">Player 2 (O):</label>
+                <input type="text" id="player2Name" placeholder="Enter name..." maxlength="20">
+            </div>
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+
+        <div class="game-screen" id="gameScreen">
+            <div class="turn-indicator" id="turnIndicator">
+                <span id="currentPlayer"></span>'s turn
+            </div>
+            
+            <div class="board" id="board"></div>
+        </div>
+
+        <div class="winner-screen" id="winnerScreen">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <p id="winnerText"></p>
+            <button class="reset-btn" onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "Which Dutch painter is famous for The Starry Night and cut off part of his own ear?",
+            "The painting Guernica was created in response to which historical event?",
+            "Which composer wrote the Moonlight Sonata while gradually losing his hearing?",
+            "Which British band released the album Sgt. Pepper's Lonely Hearts Club Band in 1967?",
+            "Who wrote the dystopian novel 1984?",
+            "In which Shakespeare play do the characters Rosencrantz and Guildenstern appear?",
+            "Which Italian Renaissance artist painted the ceiling of the Sistine Chapel?",
+            "What is the musical term for a piece written for a solo instrument without accompaniment?",
+            "Who is the author of Pride and Prejudice?"
+        ];
+
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', 
+            '#FFA07A', '#98D8C8', '#F7DC6F',
+            '#BB8FCE', '#85C1E2', '#F8B88B'
+        ];
+
+        const icons = ['🎨', '🎭', '🎵', '🎪', '📖', '✨', '🎬', '🎹', '📚'];
+
+        let player1Name = '';
+        let player2Name = '';
+        let currentPlayer = 1;
+        let gameState = Array(9).fill(null);
+        let usedTiles = Array(9).fill(false);
+
+        function startGame() {
+            player1Name = document.getElementById('player1Name').value.trim() || 'Player 1';
+            player2Name = document.getElementById('player2Name').value.trim() || 'Player 2';
+            
+            document.getElementById('nameScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            updateTurnIndicator();
+            createBoard();
+        }
+
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.innerHTML = `
+                    <div class="tile-inner">
+                        <div class="tile-front" style="background: ${colors[i]};">
+                            ${icons[i]}
+                        </div>
+                        <div class="tile-back">
+                            <button class="audio-btn" onclick="speakQuestion(${i}); event.stopPropagation();">🔊 Listen</button>
+                            <div class="question-text">${questions[i]}</div>
+                            <div class="tile-buttons">
+                                <button class="tile-btn wrong-btn" onclick="markWrong(${i}); event.stopPropagation();">Wrong</button>
+                                <button class="tile-btn correct-btn" onclick="markCorrect(${i}); event.stopPropagation();">Correct</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                tile.addEventListener('click', function() {
+                    if (!usedTiles[i] && !tile.classList.contains('flipped')) {
+                        tile.classList.add('flipped');
+                    }
+                });
+                
+                board.appendChild(tile);
+            }
+        }
+
+        function speakQuestion(index) {
+            const utterance = new SpeechSynthesisUtterance(questions[index]);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        }
+
+        function markWrong(index) {
+            const tiles = document.querySelectorAll('.tile');
+            tiles[index].classList.remove('flipped');
+            tiles[index].classList.add('marked-wrong', 'used');
+            usedTiles[index] = true;
+            gameState[index] = 'wrong';
+            
+            setTimeout(() => {
+                checkWinner();
+                switchPlayer();
+            }, 300);
+        }
+
+        function markCorrect(index) {
+            const tiles = document.querySelectorAll('.tile');
+            const symbol = currentPlayer === 1 ? 'X' : 'O';
+            
+            gameState[index] = currentPlayer;
+            usedTiles[index] = true;
+            
+            tiles[index].classList.remove('flipped');
+            tiles[index].classList.add('marked-correct', 'used');
+            
+            const symbolOverlay = document.createElement('div');
+            symbolOverlay.className = 'symbol-overlay';
+            symbolOverlay.textContent = symbol;
+            tiles[index].querySelector('.tile-front').appendChild(symbolOverlay);
+            
+            setTimeout(() => {
+                checkWinner();
+                switchPlayer();
+            }, 300);
+        }
+
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateTurnIndicator();
+        }
+
+        function updateTurnIndicator() {
+            const playerName = currentPlayer === 1 ? player1Name : player2Name;
+            document.getElementById('currentPlayer').textContent = playerName;
+        }
+
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            for (let pattern of winPatterns) {
+                const [a, b, c] = pattern;
+                if (gameState[a] === 'wrong' && gameState[b] === 'wrong' && gameState[c] === 'wrong') {
+                    showWinner('wrong');
+                    return;
+                }
+                if (gameState[a] === currentPlayer && 
+                    gameState[b] === currentPlayer && 
+                    gameState[c] === currentPlayer) {
+                    showWinner('correct');
+                    return;
+                }
+            }
+        }
+
+        function playCelebrationSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 5;
+            
+            // Create multiple oscillators for party atmosphere
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    // Random frequencies for party chaos
+                    oscillator.frequency.value = 200 + Math.random() * 800;
+                    oscillator.type = ['sine', 'square', 'triangle'][Math.floor(Math.random() * 3)];
+                    
+                    // Quick bursts
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }, i * 600);
+            }
+        }
+
+        function showWinner(type) {
+            const winnerText = document.getElementById('winnerText');
+            
+            if (type === 'wrong') {
+                const winnerName = currentPlayer === 1 ? player1Name : player2Name;
+                winnerText.textContent = `${winnerName} wins! Three wrong answers in a row by the opponent!`;
+            } else {
+                const winnerName = currentPlayer === 1 ? player1Name : player2Name;
+                winnerText.textContent = `${winnerName} wins with three in a row!`;
+            }
+            
+            // Play celebration sound
+            playCelebrationSound();
+            
+            setTimeout(() => {
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('winnerScreen').style.display = 'block';
+            }, 500);
+        }
+
+        function resetGame() {
+            gameState = Array(9).fill(null);
+            usedTiles = Array(9).fill(false);
+            currentPlayer = 1;
+            
+            document.getElementById('winnerScreen').style.display = 'none';
+            document.getElementById('nameScreen').style.display = 'block';
+            document.getElementById('player1Name').value = '';
+            document.getElementById('player2Name').value = '';
+        }
+    </script>
+</body>
+</html>
